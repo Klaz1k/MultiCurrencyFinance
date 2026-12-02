@@ -1,11 +1,12 @@
 import 'package:hive/hive.dart';
-import 'package:multi_currency_finance/controller/common/hive/hive_type_constants.dart';
+import 'package:multi_currency_finance/controller/common/repository/hive/hive_type_constants.dart';
+import 'package:multi_currency_finance/model/common/domain-convertible/domain_convertible.interface.dart';
 import 'package:multi_currency_finance/model/currency/currency.dart';
 
 part 'hive_currency_entities.g.dart';
 
 @HiveType(typeId: HiveConstants.CurrencyHiveId)
-class CurrencyHiveObject extends HiveObject {
+class CurrencyHiveObject extends HiveObject implements DomainConvertible<Currency> {
   @HiveField(0)
   late final String id;
 
@@ -23,6 +24,7 @@ class CurrencyHiveObject extends HiveObject {
 
   CurrencyHiveObject({required this.id, required this.name, required this.abbreviation, required this.symbol, required this.isMain});
 
+  @override
   Currency toDomain() {
     return Currency(
       id: this.id, 

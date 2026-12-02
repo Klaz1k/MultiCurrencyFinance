@@ -1,16 +1,16 @@
 import 'package:hive/hive.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_entities.dart';
+import 'package:multi_currency_finance/controller/common/repository/hive/hive_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/repository/hive/hive_transaction_entities.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
 import 'package:multi_currency_finance/model/transaction/errors/transaction_not_found_error.dart';
 import 'package:multi_currency_finance/model/transaction/repository/transaction_repository.interface.dart';
 import 'package:multi_currency_finance/model/transaction/transaction.dart';
 
-class HiveTransactionRepository implements ITransactionRepository {
+class HiveTransactionRepository extends HiveRepository<Transaction, TransactionHiveObject> implements ITransactionRepository {
   static final HiveTransactionRepository instance = HiveTransactionRepository._();
 
-  HiveTransactionRepository._();
-  final String dbName = 'transactions';
+  HiveTransactionRepository._() : super(dbName: 'transactions', notFoundErrorFactory: () => TransactionNotFoundError());
 
   @override
   Future<Result<List<Transaction>>> findAll(int? page, int? perPage) async {
@@ -123,15 +123,6 @@ class HiveTransactionRepository implements ITransactionRepository {
   }
 
   @override
-  Future<Result<Transaction>> findById(String id) async {
-    final box = await Hive.openBox<TransactionHiveObject>(dbName);
-
-    if (!box.containsKey(id)) return Result.failure(TransactionNotFoundError());
-
-    return Result.success(box.get(id)!.toDomain());
-  }
-
-  @override
   Future<Result<String>> save(Transaction transaction) async {
     final box = await Hive.openBox<TransactionHiveObject>(dbName);
 
@@ -161,27 +152,4 @@ class HiveTransactionRepository implements ITransactionRepository {
 
     return Result.success(transaction.id);
   }
-  
-  @override
-  Future<Result<String>> delete(String id) async {
-    final box = await Hive.openBox<TransactionHiveObject>(dbName);
-
-    if (!box.containsKey(id)) return Result.failure(TransactionNotFoundError());
-
-    await box.delete(id);
-
-    return Result.success(id);
-  }
-  
-  @override
-  Future<Result<int>> clear() async {
-    final box = await Hive.openBox<TransactionHiveObject>(dbName);
-
-    final int length = box.length;
-
-    await box.clear();
-
-    return Result.success(length);
-  }
-
 }

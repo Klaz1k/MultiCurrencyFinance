@@ -2,7 +2,8 @@
 
 import 'package:hive/hive.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_entities.dart';
-import 'package:multi_currency_finance/controller/common/hive/hive_type_constants.dart';
+import 'package:multi_currency_finance/controller/common/repository/hive/hive_type_constants.dart';
+import 'package:multi_currency_finance/model/common/domain-convertible/domain_convertible.interface.dart';
 import 'package:multi_currency_finance/model/transaction/structures/transaction_type.dart';
 import 'package:multi_currency_finance/model/transaction/transaction.dart';
 
@@ -10,7 +11,7 @@ part 'hive_transaction_entities.g.dart';
 
 
 @HiveType(typeId: HiveConstants.TransactionHiveId)
-class TransactionHiveObject extends HiveObject {
+class TransactionHiveObject extends HiveObject implements DomainConvertible<Transaction> {
   @HiveField(0)
   late final String id;
 
@@ -46,6 +47,7 @@ class TransactionHiveObject extends HiveObject {
     required this.relatedAccountId
   });
 
+  @override
   Transaction toDomain() {
     return Transaction(
       id: this.id, 
