@@ -1,7 +1,7 @@
 import 'package:hive/hive.dart';
 import 'package:multi_currency_finance/controller/category/expense/repository/hive/hive_expense_category_entities.dart';
 import 'package:multi_currency_finance/controller/common/repository/hive/hive_repository.dart';
-import 'package:multi_currency_finance/model/category/expense/errors/expense_category_not_found_error.dart';
+import 'package:multi_currency_finance/controller/category/expense/repository/errors/expense_category_not_found_error.dart';
 import 'package:multi_currency_finance/model/category/expense/expense_category.dart';
 import 'package:multi_currency_finance/model/category/expense/repository/expense_category_repository.interface.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';

@@ -3,8 +3,8 @@ import 'package:multi_currency_finance/controller/common/repository/hive/hive_re
 import 'package:multi_currency_finance/controller/currency/repository/hive/hive_currency_entities.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
 import 'package:multi_currency_finance/model/currency/currency.dart';
-import 'package:multi_currency_finance/model/currency/errors/currency_not_found_error.dart';
-import 'package:multi_currency_finance/model/currency/errors/main_currency_not_found_error.dart';
+import 'package:multi_currency_finance/controller/currency/repository/errors/currency_not_found_error.dart';
+import 'package:multi_currency_finance/controller/currency/repository/errors/main_currency_not_found_error.dart';
 import 'package:multi_currency_finance/model/currency/repository/currency_repository.interface.dart';
 
 class HiveCurrencyRepository extends HiveRepository<Currency, CurrencyHiveObject> implements ICurrencyRepository {

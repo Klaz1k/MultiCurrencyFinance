@@ -2,7 +2,7 @@ import 'package:hive/hive.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_entities.dart';
 import 'package:multi_currency_finance/controller/common/repository/hive/hive_repository.dart';
 import 'package:multi_currency_finance/model/account/account.dart';
-import 'package:multi_currency_finance/model/account/errors/account_not_found_error.dart';
+import 'package:multi_currency_finance/controller/account/repository/errors/account_not_found_error.dart';
 import 'package:multi_currency_finance/model/account/repository/account_repository.interface.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
 

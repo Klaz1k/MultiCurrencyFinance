@@ -3,7 +3,7 @@ import 'package:multi_currency_finance/controller/account/repository/hive/hive_a
 import 'package:multi_currency_finance/controller/common/repository/hive/hive_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/repository/hive/hive_transaction_entities.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
-import 'package:multi_currency_finance/model/transaction/errors/transaction_not_found_error.dart';
+import 'package:multi_currency_finance/controller/transaction/repository/errors/transaction_not_found_error.dart';
 import 'package:multi_currency_finance/model/transaction/repository/transaction_repository.interface.dart';
 import 'package:multi_currency_finance/model/transaction/transaction.dart';
 
