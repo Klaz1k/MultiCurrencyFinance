@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:multi_currency_finance/view/category/category_management_screen.dart';
 import 'package:multi_currency_finance/view/settings/backup_screen.dart';
 import 'package:multi_currency_finance/view/settings/restore_screen.dart';
 
@@ -75,6 +76,44 @@ class SettingsScreen extends StatelessWidget {
                 context,
                 MaterialPageRoute(
                   builder: (context) => const RestoreScreen(),
+                ),
+              ),
+            ),
+          ),
+          const SizedBox(height: 24),
+          const Divider(),
+          const SizedBox(height: 16),
+          Text(
+            'Category Management',
+            style: theme.textTheme.labelLarge?.copyWith(
+              color: colorScheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Card(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: colorScheme.outlineVariant),
+            ),
+            child: ListTile(
+              leading: Icon(
+                Icons.category_rounded,
+                color: colorScheme.primary,
+              ),
+              title: const Text('Manage Categories'),
+              subtitle: const Text(
+                'Edit or delete income and expense categories',
+              ),
+              trailing: const Icon(Icons.chevron_right_rounded),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const CategoryManagementScreen(),
                 ),
               ),
             ),

@@ -35,13 +35,16 @@ class GetTransactionsGroupedByCategoryService implements IService<GetTransaction
         final transactionsMapIterable = transactions.map((transaction) => ByCategoryTransactionData(id: transaction.id, type: transaction.transactionType, description: transaction.description, balanceList: transaction.transactedAmount, totalAmount: transaction.getTotalTransacted(), exchangedTotal: transaction.getExchangedTotal()));
         
         if (categoryId == "") {
-          uncategorizedExpenses = transactionsMapIterable.toList();
+          uncategorizedExpenses.addAll(transactionsMapIterable);
           return;
         }
 
         final categoryResult = await _expenseCategoryRepository.findById(categoryId);
 
-        if (categoryResult.isError) return;
+        if (categoryResult.isError) {
+          uncategorizedExpenses.addAll(transactionsMapIterable);
+          return;
+        }
 
         expenses[categoryResult.value] = transactionsMapIterable.toList();
       });
@@ -54,13 +57,16 @@ class GetTransactionsGroupedByCategoryService implements IService<GetTransaction
         final transactionsMapIterable = transactions.map((transaction) => ByCategoryTransactionData(id: transaction.id, type: transaction.transactionType, description: transaction.description, balanceList: transaction.transactedAmount, totalAmount: transaction.getTotalTransacted(), exchangedTotal: transaction.getExchangedTotal()));
         
         if (categoryId == "") {
-          uncategorizedIncomes = transactionsMapIterable.toList();
+          uncategorizedIncomes.addAll(transactionsMapIterable);
           return;
         }
 
         final categoryResult = await _incomeCategoryRepository.findById(categoryId);
 
-        if (categoryResult.isError) return;
+        if (categoryResult.isError) {
+          uncategorizedIncomes.addAll(transactionsMapIterable);
+          return;
+        }
 
         incomes[categoryResult.value] = transactionsMapIterable.toList();
       });
