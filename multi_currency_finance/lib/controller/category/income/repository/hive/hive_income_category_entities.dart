@@ -5,7 +5,7 @@ import 'package:multi_currency_finance/model/common/domain-convertible/domain_co
 
 part 'hive_income_category_entities.g.dart';
 
-@HiveType(typeId: HiveConstants.IncomeCategoryHiveId)
+@HiveType(typeId: HiveId.IncomeCategory)
 class IncomeCategoryHiveObject extends HiveObject implements DomainConvertible<IncomeCategory> {
   @HiveField(0)
   final String id;

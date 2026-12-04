@@ -5,7 +5,7 @@ import 'package:multi_currency_finance/model/currency/currency.dart';
 
 part 'hive_currency_entities.g.dart';
 
-@HiveType(typeId: HiveConstants.CurrencyHiveId)
+@HiveType(typeId: HiveId.Currency)
 class CurrencyHiveObject extends HiveObject implements DomainConvertible<Currency> {
   @HiveField(0)
   late final String id;

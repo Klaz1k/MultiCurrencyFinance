@@ -10,7 +10,7 @@ import 'package:multi_currency_finance/model/transaction/transaction.dart';
 part 'hive_transaction_entities.g.dart';
 
 
-@HiveType(typeId: HiveConstants.TransactionHiveId)
+@HiveType(typeId: HiveId.Transaction)
 class TransactionHiveObject extends HiveObject implements DomainConvertible<Transaction> {
   @HiveField(0)
   late final String id;
@@ -62,7 +62,7 @@ class TransactionHiveObject extends HiveObject implements DomainConvertible<Tran
   }
 }
 
-@HiveType(typeId: HiveConstants.TransactionTypeHiveId)
+@HiveType(typeId: HiveId.TransactionType)
 enum TransactionTypeHiveObject {
   @HiveField(0)
   Deposit,

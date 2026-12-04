@@ -7,7 +7,7 @@ import 'package:multi_currency_finance/model/common/domain-convertible/domain_co
 
 part 'hive_account_entities.g.dart';
 
-@HiveType(typeId: HiveConstants.AccountHiveId)
+@HiveType(typeId: HiveId.Account)
 class AccountHiveObject extends HiveObject implements DomainConvertible<Account> {
   @HiveField(0)
   late final String id;
@@ -38,7 +38,7 @@ class AccountHiveObject extends HiveObject implements DomainConvertible<Account>
   }
 }
 
-@HiveType(typeId: HiveConstants.BalanceHiveId)
+@HiveType(typeId: HiveId.Balance)
 class BalanceHiveObject {
   @HiveField(0)
   late double amount;

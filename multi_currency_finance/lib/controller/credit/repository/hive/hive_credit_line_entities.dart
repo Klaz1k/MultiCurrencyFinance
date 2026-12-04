@@ -1,0 +1,92 @@
+
+import 'package:hive/hive.dart';
+import 'package:multi_currency_finance/controller/common/repository/hive/hive_type_constants.dart';
+import 'package:multi_currency_finance/model/common/domain-convertible/domain_convertible.interface.dart';
+import 'package:multi_currency_finance/model/credit/credit_line.dart';
+import 'package:multi_currency_finance/model/credit/entities/credit_ledger.dart';
+import 'package:multi_currency_finance/model/credit/entities/credit_ledger_entry.dart';
+import 'package:multi_currency_finance/model/credit/entities/interest_ledger.dart';
+import 'package:multi_currency_finance/model/credit/entities/interest_ledger_entry.dart';
+
+
+part 'hive_credit_line_entities.g.dart';
+
+@HiveType(typeId: HiveId.CreditLine)
+class CreditLineHiveObject extends HiveObject implements DomainConvertible<CreditLine>{
+  @HiveField(0)
+  final String id;
+
+  @HiveField(1)
+  final String name;
+
+  @HiveField(2)
+  final DateTime cutoffDate;
+
+  @HiveField(3)
+  final DateTime paymentDate;
+
+  @HiveField(4)
+  final List<CreditLedgerEntryHiveObject> creditLedger;
+
+  @HiveField(5)
+  final List<InterestLedgerEntryHiveObject> interestLedger;
+
+  CreditLineHiveObject({
+    required this.id,
+    required this.name,
+    required this.cutoffDate,
+    required this.paymentDate,
+    required this.creditLedger,
+    required this.interestLedger
+  });
+
+  @override
+  CreditLine toDomain() {
+    return CreditLine(
+      id: this.id, 
+      name: this.name, 
+      cutoffDate: this.cutoffDate, 
+      paymentDate: this.paymentDate, 
+      creditLedger: CreditLedger(ledgerEntries: this.creditLedger.map((entry) => entry.toDomain()).toList()), 
+      interestLedger: InterestLedger(ledgerEntries: this.interestLedger.map((entry) => entry.toDomain()).toList())
+    );
+  }
+}
+
+@HiveType(typeId: HiveId.CreditLedgerEntry)
+class CreditLedgerEntryHiveObject extends HiveObject implements DomainConvertible<CreditLedgerEntry> {
+  @HiveField(0)
+  final String concept;
+
+  @HiveField(1)
+  final double amount;
+
+  CreditLedgerEntryHiveObject({
+    required this.concept,
+    required this.amount
+  });
+
+  @override
+  CreditLedgerEntry toDomain() {
+    return CreditLedgerEntry(concept: this.concept, amount: this.amount);
+  }
+}
+
+@HiveType(typeId: HiveId.InterestLedgerEntry)
+class InterestLedgerEntryHiveObject extends HiveObject implements DomainConvertible<InterestLedgerEntry> {
+  @HiveField(0)
+  final DateTime date;
+
+  @HiveField(1)
+  final double amount;
+
+  InterestLedgerEntryHiveObject({
+    required this.date,
+    required this.amount
+  });
+
+  @override
+  InterestLedgerEntry toDomain() {
+    return InterestLedgerEntry(date: this.date, amount: this.amount);
+  }
+}

@@ -5,7 +5,7 @@ import 'package:multi_currency_finance/model/common/domain-convertible/domain_co
 
 part 'hive_expense_category_entities.g.dart';
 
-@HiveType(typeId: HiveConstants.ExpenseCategoryHiveId)
+@HiveType(typeId: HiveId.ExpenseCategory)
 class ExpenseCategoryHiveObject extends HiveObject implements DomainConvertible<ExpenseCategory> {
   @HiveField(0)
   final String id;
