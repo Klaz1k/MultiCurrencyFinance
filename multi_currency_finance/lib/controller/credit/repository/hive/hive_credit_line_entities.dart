@@ -20,20 +20,24 @@ class CreditLineHiveObject extends HiveObject implements DomainConvertible<Credi
   final String name;
 
   @HiveField(2)
-  final DateTime cutoffDate;
+  final String currencyId;
 
   @HiveField(3)
-  final DateTime paymentDate;
+  final DateTime cutoffDate;
 
   @HiveField(4)
-  final List<CreditLedgerEntryHiveObject> creditLedger;
+  final DateTime paymentDate;
 
   @HiveField(5)
+  final List<CreditLedgerEntryHiveObject> creditLedger;
+
+  @HiveField(6)
   final List<InterestLedgerEntryHiveObject> interestLedger;
 
   CreditLineHiveObject({
     required this.id,
     required this.name,
+    required this.currencyId,
     required this.cutoffDate,
     required this.paymentDate,
     required this.creditLedger,
@@ -45,6 +49,7 @@ class CreditLineHiveObject extends HiveObject implements DomainConvertible<Credi
     return CreditLine(
       id: this.id, 
       name: this.name, 
+      currencyId: this.currencyId,
       cutoffDate: this.cutoffDate, 
       paymentDate: this.paymentDate, 
       creditLedger: CreditLedger(ledgerEntries: this.creditLedger.map((entry) => entry.toDomain()).toList()), 

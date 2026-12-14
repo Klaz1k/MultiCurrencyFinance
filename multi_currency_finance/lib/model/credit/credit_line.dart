@@ -5,9 +5,10 @@ import 'package:multi_currency_finance/model/credit/entities/interest_ledger_ent
 
 class CreditLine {
   final String id;
-  final String name;
-  final DateTime cutoffDate;
-  final DateTime paymentDate;
+  String name;
+  final String currencyId;
+  DateTime cutoffDate;
+  DateTime paymentDate;
   final CreditLedger _creditLedger;
   final InterestLedger _interestLedger;
 
@@ -17,6 +18,7 @@ class CreditLine {
   CreditLine({
     required this.id,
     required this.name,
+    required this.currencyId,
     required this.cutoffDate,
     required this.paymentDate,
     required CreditLedger creditLedger,
@@ -28,7 +30,8 @@ class CreditLine {
   CreditLine clone() {
     return CreditLine(
       id: this.id, 
-      name: this.name, 
+      name: this.name,
+      currencyId: this.currencyId,
       cutoffDate: this.cutoffDate, 
       paymentDate: this.paymentDate, 
       creditLedger: this.creditLedger, 
@@ -36,7 +39,7 @@ class CreditLine {
     );
   }
 
-  ({List<CreditLedgerEntry> payedCredit, List<InterestLedgerEntry> payedInterest}) payoff(double amount) {
+  ({List<CreditLedgerEntry> payedCredit, List<InterestLedgerEntry> payedInterest}) payOff(double amount) {
     List<InterestLedgerEntry> payedInterest = [];
     List<CreditLedgerEntry> payedCredit = [];
 
