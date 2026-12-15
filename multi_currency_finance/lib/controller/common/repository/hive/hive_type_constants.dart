@@ -10,5 +10,5 @@ class HiveId {
   static const CreditLine = 7;
   static const CreditLedgerEntry = 8;
   static const InterestLedgerEntry = 9;
-  
+  static const CreditPaymentTab = 10;
 }

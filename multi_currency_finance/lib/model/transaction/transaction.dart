@@ -17,7 +17,7 @@ class Transaction {
     this.categoryId, 
     required this.date, 
     required this.currencyId, 
-    this.description, 
+    this.description,
     required this.transactedAmount, 
     required this.relatedAccountId
   });
@@ -30,7 +30,7 @@ class Transaction {
       date: this.date, 
       currencyId: this.currencyId,
       description: this.description, 
-      transactedAmount: this.transactedAmount, 
+      transactedAmount: this.transactedAmount.toList(), 
       relatedAccountId: this.relatedAccountId
     );
   }

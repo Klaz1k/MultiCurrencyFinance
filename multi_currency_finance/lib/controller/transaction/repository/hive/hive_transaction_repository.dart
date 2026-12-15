@@ -12,6 +12,8 @@ class HiveTransactionRepository extends HiveRepository<Transaction, TransactionH
 
   HiveTransactionRepository._() : super(dbName: 'transactions', notFoundErrorFactory: () => TransactionNotFoundError());
 
+  final creditPaymentTabDbName = "creditPaymentTabs";
+
   @override
   Future<Result<List<Transaction>>> findAll(int? page, int? perPage) async {
     final box = await Hive.openBox<TransactionHiveObject>(dbName);
@@ -151,5 +153,45 @@ class HiveTransactionRepository extends HiveRepository<Transaction, TransactionH
     );
 
     return Result.success(transaction.id);
+  }
+
+  @override
+  Future<Result<List<Transaction>>> findCreditPayments(String creditTransactionId) async {
+    final List<Transaction> transactions = [];
+    
+    final creditTabBox = await Hive.openBox<CreditPaymentTabHiveObject>(creditPaymentTabDbName);
+
+    final creditPaymentTab = creditTabBox.get(creditTransactionId);
+
+    if (creditPaymentTab == null) return Result.success(transactions);
+
+    final transactionBox = await Hive.openBox<TransactionHiveObject>(dbName);
+
+    for (final creditPayment in creditPaymentTab.creditPaymentTransactions) {
+      final paymentTransaction = transactionBox.get(creditPayment);
+
+      if (paymentTransaction != null) transactions.add(paymentTransaction.toDomain());
+    }
+
+    return Result.success(transactions);
+  }
+
+  @override
+  Future<Result<String>> registerCreditPayment(String creditTransactionId, String creditPaymentId) async {
+    final creditTabBox = await Hive.openBox<CreditPaymentTabHiveObject>(creditPaymentTabDbName);
+
+    late final CreditPaymentTabHiveObject creditPaymentTab;
+    if (creditTabBox.containsKey(creditTransactionId)) {
+      creditPaymentTab = creditTabBox.get(creditTransactionId)!;
+
+      creditPaymentTab.creditPaymentTransactions.add(creditPaymentId);
+
+    } else {
+      creditPaymentTab = CreditPaymentTabHiveObject(creditTransactionId: creditTransactionId, creditPaymentTransactions: [creditPaymentId]);
+    }
+
+    await creditTabBox.put(creditPaymentTab.creditTransactionId, creditPaymentTab);
+
+    return Result.success(creditPaymentId);
   }
 }

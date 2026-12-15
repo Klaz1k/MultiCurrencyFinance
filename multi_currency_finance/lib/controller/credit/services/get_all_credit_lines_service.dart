@@ -33,8 +33,8 @@ class GetAllCreditLinesService implements IService<GetAllCreditLinesRequest, Get
           id: creditLine.id, 
           name: creditLine.name, 
           currencySymbol: currencySymbol, 
-          cutoffDate: creditLine.cutoffDate, 
-          paymentDate: creditLine.paymentDate, 
+          closingDay: creditLine.closingDay, 
+          dueDay: creditLine.dueDay, 
           creditLedger: creditLine.creditLedger, 
           interestLedger: creditLine.interestLedger
         )

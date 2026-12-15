@@ -17,8 +17,8 @@ class EditCreditLineService implements IService<EditCreditLineRequest, EditCredi
     if (creditLineResult.isError) return Result.failure(creditLineResult.error);
 
     creditLineResult.value.name = params.name;
-    creditLineResult.value.paymentDate = params.paymentDate;
-    creditLineResult.value.cutoffDate = params.cutoffDate;
+    creditLineResult.value.dueDay = params.dueDay;
+    creditLineResult.value.closingDay = params.closingDay;
 
     var saveResult = await _creditLineRepository.save(creditLineResult.value);
 
@@ -33,14 +33,14 @@ class EditCreditLineService implements IService<EditCreditLineRequest, EditCredi
 class EditCreditLineRequest {
   final String creditLineId;
   final String name;
-  final DateTime paymentDate;
-  final DateTime cutoffDate;
+  final int dueDay;
+  final int closingDay;
 
   EditCreditLineRequest({
     required this.creditLineId,
     required this.name,
-    required this.paymentDate,
-    required this.cutoffDate
+    required this.dueDay,
+    required this.closingDay
   });
 }
 

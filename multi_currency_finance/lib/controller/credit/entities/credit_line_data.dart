@@ -5,8 +5,8 @@ class CreditLineData {
   final String id;
   final String name;
   final String currencySymbol;
-  final DateTime cutoffDate;
-  final DateTime paymentDate;
+  final int closingDay;
+  final int dueDay;
   final CreditLedger creditLedger;
   final InterestLedger interestLedger;
 
@@ -14,8 +14,8 @@ class CreditLineData {
     required this.id,
     required this.name,
     required this.currencySymbol,
-    required this.cutoffDate,
-    required this.paymentDate,
+    required this.closingDay,
+    required this.dueDay,
     required this.creditLedger,
     required this.interestLedger
   });

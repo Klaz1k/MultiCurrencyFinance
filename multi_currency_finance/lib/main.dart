@@ -4,6 +4,7 @@ import 'package:hive/hive.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_entities.dart';
 import 'package:multi_currency_finance/controller/category/expense/repository/hive/hive_expense_category_entities.dart';
 import 'package:multi_currency_finance/controller/category/income/repository/hive/hive_income_category_entities.dart';
+import 'package:multi_currency_finance/controller/credit/repository/hive/hive_credit_line_entities.dart';
 import 'package:multi_currency_finance/controller/currency/repository/hive/hive_currency_entities.dart';
 import 'package:multi_currency_finance/controller/transaction/repository/hive/hive_transaction_entities.dart';
 import 'package:multi_currency_finance/view/account/accounts_screen.dart';
@@ -28,6 +29,9 @@ void main() async {
   Hive.registerAdapter(TransactionTypeHiveObjectAdapter());
   Hive.registerAdapter(ExpenseCategoryHiveObjectAdapter());
   Hive.registerAdapter(IncomeCategoryHiveObjectAdapter());
+  Hive.registerAdapter(CreditLineHiveObjectAdapter());
+  Hive.registerAdapter(CreditLedgerEntryHiveObjectAdapter());
+  Hive.registerAdapter(InterestLedgerEntryHiveObjectAdapter());
 
   runApp(const MyApp());
 }

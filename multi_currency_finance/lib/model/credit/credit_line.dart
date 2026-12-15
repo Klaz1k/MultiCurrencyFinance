@@ -7,8 +7,8 @@ class CreditLine {
   final String id;
   String name;
   final String currencyId;
-  DateTime cutoffDate;
-  DateTime paymentDate;
+  int closingDay;
+  int dueDay;
   final CreditLedger _creditLedger;
   final InterestLedger _interestLedger;
 
@@ -19,8 +19,8 @@ class CreditLine {
     required this.id,
     required this.name,
     required this.currencyId,
-    required this.cutoffDate,
-    required this.paymentDate,
+    required this.closingDay,
+    required this.dueDay,
     required CreditLedger creditLedger,
     required InterestLedger interestLedger
   }) :
@@ -32,12 +32,14 @@ class CreditLine {
       id: this.id, 
       name: this.name,
       currencyId: this.currencyId,
-      cutoffDate: this.cutoffDate, 
-      paymentDate: this.paymentDate, 
+      closingDay: this.closingDay, 
+      dueDay: this.dueDay, 
       creditLedger: this.creditLedger, 
       interestLedger: this.interestLedger
     );
   }
+
+  double getTotalBalance() => (_creditLedger.getCurrentBalance() + _interestLedger.getCurrentBalance());
 
   ({List<CreditLedgerEntry> payedCredit, List<InterestLedgerEntry> payedInterest}) payOff(double amount) {
     List<InterestLedgerEntry> payedInterest = [];
@@ -51,5 +53,17 @@ class CreditLine {
     }
 
     return (payedCredit: payedCredit, payedInterest: payedInterest);
+  }
+
+  double takeCredit(String concept, String transactionId, double amount) {
+    _creditLedger.add(CreditLedgerEntry(concept: concept, transactionId: transactionId, amount: amount));
+
+    return this.getTotalBalance();
+  }
+
+  double addInterest(double amount) {
+    _interestLedger.add(InterestLedgerEntry(date: DateTime.now(), amount: amount));
+
+    return _interestLedger.getCurrentBalance();
   }
 }

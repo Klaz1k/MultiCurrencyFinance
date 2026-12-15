@@ -58,9 +58,11 @@ abstract class HiveRepository<T, HiveT extends DomainConvertible<T>> implements 
   Future<Result<T>> findById(String id) async {
     final box = await Hive.openBox<HiveT>(dbName);
 
-    if (!box.containsKey(id)) return Result.failure(_notFoundErrorFactory());
+    final hiveObject = box.get(id);
 
-    return Result.success(box.get(id)!.toDomain());
+    if (hiveObject == null) return Result.failure(_notFoundErrorFactory());
+
+    return Result.success(hiveObject.toDomain());
   }
 
   @override

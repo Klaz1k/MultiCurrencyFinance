@@ -23,10 +23,10 @@ class CreditLineHiveObject extends HiveObject implements DomainConvertible<Credi
   final String currencyId;
 
   @HiveField(3)
-  final DateTime cutoffDate;
+  final int closingDay;
 
   @HiveField(4)
-  final DateTime paymentDate;
+  final int dueDay;
 
   @HiveField(5)
   final List<CreditLedgerEntryHiveObject> creditLedger;
@@ -38,8 +38,8 @@ class CreditLineHiveObject extends HiveObject implements DomainConvertible<Credi
     required this.id,
     required this.name,
     required this.currencyId,
-    required this.cutoffDate,
-    required this.paymentDate,
+    required this.closingDay,
+    required this.dueDay,
     required this.creditLedger,
     required this.interestLedger
   });
@@ -50,8 +50,8 @@ class CreditLineHiveObject extends HiveObject implements DomainConvertible<Credi
       id: this.id, 
       name: this.name, 
       currencyId: this.currencyId,
-      cutoffDate: this.cutoffDate, 
-      paymentDate: this.paymentDate, 
+      closingDay: this.closingDay, 
+      dueDay: this.dueDay, 
       creditLedger: CreditLedger(ledgerEntries: this.creditLedger.map((entry) => entry.toDomain()).toList()), 
       interestLedger: InterestLedger(ledgerEntries: this.interestLedger.map((entry) => entry.toDomain()).toList())
     );
@@ -64,16 +64,20 @@ class CreditLedgerEntryHiveObject extends HiveObject implements DomainConvertibl
   final String concept;
 
   @HiveField(1)
+  final String transactionId;
+
+  @HiveField(2)
   final double amount;
 
   CreditLedgerEntryHiveObject({
     required this.concept,
+    required this.transactionId,
     required this.amount
   });
 
   @override
   CreditLedgerEntry toDomain() {
-    return CreditLedgerEntry(concept: this.concept, amount: this.amount);
+    return CreditLedgerEntry(concept: this.concept, transactionId: this.transactionId, amount: this.amount);
   }
 }
 

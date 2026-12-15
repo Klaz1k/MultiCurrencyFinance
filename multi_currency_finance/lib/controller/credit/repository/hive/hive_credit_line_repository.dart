@@ -26,7 +26,8 @@ class HiveCreditLineRepository extends HiveRepository<CreditLine, CreditLineHive
         for (final creditEntry in creditLine.creditLedger.ledgerEntries) {
           creditLedger.add(
             CreditLedgerEntryHiveObject(
-              concept: creditEntry.concept, 
+              concept: creditEntry.concept,
+              transactionId: creditEntry.transactionId,
               amount: creditEntry.amount
             )
           );
@@ -57,8 +58,8 @@ class HiveCreditLineRepository extends HiveRepository<CreditLine, CreditLineHive
         id: creditLine.id, 
         name: creditLine.name, 
         currencyId: creditLine.currencyId,
-        cutoffDate: creditLine.cutoffDate, 
-        paymentDate: creditLine.paymentDate, 
+        closingDay: creditLine.closingDay, 
+        dueDay: creditLine.dueDay, 
         creditLedger: creditLedger, 
         interestLedger: interestLedger
       )

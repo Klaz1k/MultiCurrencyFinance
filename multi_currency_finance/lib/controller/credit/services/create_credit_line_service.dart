@@ -29,8 +29,8 @@ class CreateCreditLineService implements IService<CreateCreditLineRequest, Creat
         id: UuidGenerator.instance.v4(), 
         name: params.name, 
         currencyId: params.currencyId, 
-        cutoffDate: params.cutoffDate, 
-        paymentDate: params.paymentDate, 
+        closingDay: params.closingDay, 
+        dueDay: params.dueDay, 
         creditLedger: CreditLedger(ledgerEntries: []), 
         interestLedger: InterestLedger(ledgerEntries: [])
       )
@@ -50,14 +50,14 @@ class CreateCreditLineService implements IService<CreateCreditLineRequest, Creat
 class CreateCreditLineRequest {
   final String name;
   final String currencyId;
-  final DateTime cutoffDate;
-  final DateTime paymentDate;
+  final int closingDay;
+  final int dueDay;
 
   CreateCreditLineRequest({
     required this.name,
     required this.currencyId,
-    required this.cutoffDate,
-    required this.paymentDate
+    required this.closingDay,
+    required this.dueDay
   });
 }
 

@@ -62,6 +62,20 @@ class TransactionHiveObject extends HiveObject implements DomainConvertible<Tran
   }
 }
 
+@HiveType(typeId: HiveId.CreditPaymentTab)
+class CreditPaymentTabHiveObject extends HiveObject {
+  @HiveField(0)
+  final String creditTransactionId;
+
+  @HiveField(1)
+  final List<String> creditPaymentTransactions;
+
+  CreditPaymentTabHiveObject({
+    required this.creditTransactionId,
+    required this.creditPaymentTransactions
+  });
+}
+
 @HiveType(typeId: HiveId.TransactionType)
 enum TransactionTypeHiveObject {
   @HiveField(0)
@@ -74,6 +88,9 @@ enum TransactionTypeHiveObject {
   IncomingTransfer,
 
   @HiveField(3)
-  OutgoingTransfer
+  OutgoingTransfer,
+
+  @HiveField(4)
+  Credit
 }
 
