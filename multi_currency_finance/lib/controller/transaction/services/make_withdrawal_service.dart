@@ -33,7 +33,7 @@ class MakeWithdrawalService implements IService<MakeWithdrawalRequest, MakeWithd
         id: uuidGenerator.v4(), 
         transactionType: TransactionType.Withdrawal,
         categoryId: params.categoryId,
-        date: DateTime.now(), 
+        date: params.date ?? DateTime.now(), 
         currencyId: accountResult.value.currencyId,
         description: params.description,
         transactedAmount: withdrawedBalance, 
@@ -52,16 +52,17 @@ class MakeWithdrawalService implements IService<MakeWithdrawalRequest, MakeWithd
 }
 
 class MakeWithdrawalRequest {
-  late final String accountId;
-  late final String? categoryId;
-  late final String? description;
-  late final double amount;
+  final String accountId;
+  final String? categoryId;
+  final String? description;
+  final DateTime? date;
+  final double amount;
 
-  MakeWithdrawalRequest({required this.accountId, this.categoryId, this.description, required this.amount});
+  MakeWithdrawalRequest({required this.accountId, this.categoryId, this.description, this.date, required this.amount});
 }
 
 class MakeWithdrawalResponse {
-  late final String transactionId;
+  final String transactionId;
 
   MakeWithdrawalResponse({required this.transactionId});
 }

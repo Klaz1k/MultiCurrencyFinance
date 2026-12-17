@@ -32,6 +32,7 @@ void main() async {
   Hive.registerAdapter(CreditLineHiveObjectAdapter());
   Hive.registerAdapter(CreditLedgerEntryHiveObjectAdapter());
   Hive.registerAdapter(InterestLedgerEntryHiveObjectAdapter());
+  Hive.registerAdapter(CreditPaymentTabHiveObjectAdapter());
 
   runApp(const MyApp());
 }

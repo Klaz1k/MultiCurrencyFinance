@@ -43,15 +43,15 @@ class CreditLedger {
     return returnList;
   }
 
-  bool removeLedgerEntry(CreditLedgerEntry ledgerToRemove) {
+  bool removeLedgerEntry(String ledgerTransactionId) {
     if (this._ledgerEntries.isEmpty) return false;
 
     final ledgerTail = this._ledgerEntries.removeLast();
 
-    if (ledgerTail.equals(ledgerToRemove)) {
+    if (ledgerTail.transactionId == ledgerTransactionId) {
       return true;
     } else {
-      final removeResult = removeLedgerEntry(ledgerToRemove);
+      final removeResult = removeLedgerEntry(ledgerTransactionId);
       this.add(ledgerTail);
       return removeResult;
     }

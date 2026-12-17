@@ -48,7 +48,7 @@ class CreditLine {
     var interestReduceResult = this._interestLedger.reduce(amount);
     payedInterest = interestReduceResult.payedInterest;
 
-    if (interestReduceResult.remainder <= 0) {
+    if (interestReduceResult.remainder > 0) {
       payedCredit = this._creditLedger.reduce(interestReduceResult.remainder);
     }
 
@@ -65,5 +65,9 @@ class CreditLine {
     _interestLedger.add(InterestLedgerEntry(date: DateTime.now(), amount: amount));
 
     return _interestLedger.getCurrentBalance();
+  }
+
+  bool removeCreditLedgerEntry(String ledgerTransactionId) {
+    return _creditLedger.removeLedgerEntry(ledgerTransactionId);
   }
 }

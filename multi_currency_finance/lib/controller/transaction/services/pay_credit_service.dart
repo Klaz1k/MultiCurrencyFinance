@@ -3,6 +3,8 @@ import 'package:multi_currency_finance/controller/common/uuid/uuid_generator.dar
 import 'package:multi_currency_finance/model/account/entities/balance_amount.dart';
 import 'package:multi_currency_finance/model/account/repository/account_repository.interface.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
+import 'package:multi_currency_finance/model/credit/entities/credit_ledger_entry.dart';
+import 'package:multi_currency_finance/model/credit/entities/interest_ledger_entry.dart';
 import 'package:multi_currency_finance/model/credit/repositories/credit_line_repository.interdace.dart';
 import 'package:multi_currency_finance/model/currency/repository/currency_repository.interface.dart';
 import 'package:multi_currency_finance/model/transaction/repository/transaction_repository.interface.dart';
@@ -90,7 +92,7 @@ class PayCreditService implements IService<PayCreditRequest, PayCreditResponse> 
 
       await _transactionRepository.registerCreditPayment(credit.transactionId, paymentTransactionId);
 
-      final creditPaymentTransaction = await _transactionRepository.save(
+      final creditPaymentTransactionResult = await _transactionRepository.save(
         Transaction(
           id: paymentTransactionId,
           transactionType: TransactionType.Withdrawal,
@@ -98,38 +100,50 @@ class PayCreditService implements IService<PayCreditRequest, PayCreditResponse> 
           date: DateTime.now(), 
           currencyId: payingAccountResult.value.currencyId, 
           transactedAmount: [BalanceAmount(amount: credit.amount, exchangeRate: exchangeRate)],
+          description: "Credit Payment: ${credit.concept}",
           relatedAccountId: params.payingAccount
         )
       );
 
-      if (creditPaymentTransaction.isError) {
+      if (creditPaymentTransactionResult.isError) {
         for (final id in creditWithdrawalIds) {
           await _transactionRepository.delete(id);
         }
 
-        await _accountRepository.save(payingAccountRollback);
-
-        return Result.failure(creditPaymentTransaction.error);
+        return Result.failure(creditPaymentTransactionResult.error);
       }
 
       creditWithdrawalIds.add(paymentTransactionId);
+    }
+
+    final payingAccountSaveResult = await _accountRepository.save(payingAccountResult.value);
+
+    if (payingAccountSaveResult.isError) {
+      for (final id in creditWithdrawalIds) {
+        await _transactionRepository.delete(id);
+      }
+
+      return Result.failure(payingAccountSaveResult.error);
     }
 
     final payedCreditSaveResult = await _creditLineRepository.save(payedCreditLineResult.value);
 
     if (payedCreditSaveResult.isError) {
       for (final id in creditWithdrawalIds) {
-          await _transactionRepository.delete(id);
-        }
+        await _transactionRepository.delete(id);
+      }
 
-        await _accountRepository.save(payingAccountRollback);
+      await _accountRepository.save(payingAccountRollback);
 
-        return Result.failure(payedCreditSaveResult.error);
+      return Result.failure(payedCreditSaveResult.error);
     }
 
 
     return Result.success(
-      PayCreditResponse()
+      PayCreditResponse(
+        payedInterest: creditPayment.payedInterest,
+        payedCredit: creditPayment.payedCredit
+      )
     );
   }
 }
@@ -148,6 +162,12 @@ class PayCreditRequest {
 }
 
 class PayCreditResponse {
+  final List<InterestLedgerEntry> payedInterest;
+  final List<CreditLedgerEntry> payedCredit;
 
+  PayCreditResponse({
+    required this.payedInterest,
+    required this.payedCredit
+  });
   
 }
