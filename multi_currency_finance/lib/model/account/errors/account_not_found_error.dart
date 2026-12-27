@@ -1,3 +1,0 @@
-class AccountNotFoundError extends Error {
-
-}

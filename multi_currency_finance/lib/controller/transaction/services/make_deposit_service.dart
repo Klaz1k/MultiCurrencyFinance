@@ -34,7 +34,7 @@ class MakeDepositService implements IService<MakeDepositRequest, MakeDepositResp
         id: uuidGenerator.v4(), 
         transactionType: TransactionType.Deposit,
         categoryId: params.categoryId,
-        date: DateTime.now(),
+        date: params.date ?? DateTime.now(),
         currencyId: accountResult.value.currencyId, 
         description: params.description, 
         transactedAmount: [depositedBalance], 
@@ -55,14 +55,15 @@ class MakeDepositRequest {
   final String accountId;
   final String? categoryId;
   final String? description;
+  final DateTime? date;
   final double amountDeposited;
   final double mainCurrencyEquivalent;
 
-  MakeDepositRequest({required this.accountId, this.categoryId, this.description, required this.amountDeposited, required this.mainCurrencyEquivalent});
+  MakeDepositRequest({required this.accountId, this.categoryId, this.description, this.date, required this.amountDeposited, required this.mainCurrencyEquivalent});
 }
 
 class MakeDepositResponse {
-  late final String transactionId;
+  final String transactionId;
 
   MakeDepositResponse({required this.transactionId});
 }

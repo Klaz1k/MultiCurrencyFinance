@@ -8,4 +8,6 @@ abstract interface class ITransactionRepository implements IRepository<Transacti
   Future<Result<List<Transaction>>> findByCategoryAndDate(String? categoryId, int monthAsNumber, int year);
   Future<Result<Map<String, List<Transaction>>>> findExpensesByDateGroupedByCategory(int monthAsNumber, int year);
   Future<Result<Map<String, List<Transaction>>>> findIncomeByDateGroupedByCategory(int monthAsNumber, int year);
+  Future<Result<List<Transaction>>> findCreditPayments(String creditTransactionId);
+  Future<Result<String>> registerCreditPayment(String creditTransactionId, String creditPaymentId);
 }

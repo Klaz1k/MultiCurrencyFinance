@@ -1,1 +1,0 @@
-class IncomeCategoryNotFoundError extends Error {}

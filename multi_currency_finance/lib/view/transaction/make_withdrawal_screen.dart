@@ -1,24 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:multi_currency_finance/controller/account/entities/account_data.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_repository.dart';
-// import 'package:multi_currency_finance/controller/account/repository/memory_account_repository.dart';
 import 'package:multi_currency_finance/controller/account/services/get_all_accounts_service.dart';
 import 'package:multi_currency_finance/controller/category/expense/repository/hive/hive_expense_category_repository.dart';
 import 'package:multi_currency_finance/controller/category/expense/services/get_all_expense_categories_service.dart';
 import 'package:multi_currency_finance/controller/common/services/service.interface.dart';
 import 'package:multi_currency_finance/controller/currency/repository/hive/hive_currency_repository.dart';
-// import 'package:multi_currency_finance/controller/currency/repository/memory_currency_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/repository/hive/hive_transaction_repository.dart';
-// import 'package:multi_currency_finance/controller/transaction/repository/memory_transaction_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/services/make_withdrawal_service.dart';
 import 'package:multi_currency_finance/model/category/expense/expense_category.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
 import 'package:multi_currency_finance/view/category/create_expense_category_screen.dart';
-
-// --- Screen Widget ---
+import 'package:multi_currency_finance/view/transaction/widgets/transaction_date_selector.dart';
 
 class MakeWithdrawalScreen extends StatefulWidget {
-  const MakeWithdrawalScreen({super.key});
+  final IService<GetAllAccountsRequest, GetAllAccountsResponse>?
+      getAllAccountsService;
+  final IService<GetAllExpenseCategoriesRequest,
+          GetAllExpenseCategoriesResponse>?
+      getAllExpenseCategoriesService;
+  final IService<MakeWithdrawalRequest, MakeWithdrawalResponse>?
+      makeWithdrawalService;
+
+  const MakeWithdrawalScreen({
+    super.key,
+    this.getAllAccountsService,
+    this.getAllExpenseCategoriesService,
+    this.makeWithdrawalService,
+  });
 
   @override
   State<MakeWithdrawalScreen> createState() => _MakeWithdrawalScreenState();
@@ -29,35 +38,40 @@ class _MakeWithdrawalScreenState extends State<MakeWithdrawalScreen> {
   final _descriptionController = TextEditingController();
   final _amountController = TextEditingController();
 
-  final IService<GetAllAccountsRequest, GetAllAccountsResponse>
-  _getAllAccountsService = GetAllAccountsService(
-    accountRepository: HiveAccountRepository.instance,
-    currencyRepository: HiveCurrencyRepository.instance,
-  );
-
-  final IService<GetAllExpenseCategoriesRequest,
-          GetAllExpenseCategoriesResponse>
-  _getAllExpenseCategoriesService = GetAllExpenseCategoriesService(
-    expenseCategoryRepository: HiveExpenseCategoryRepository.instance,
-  );
-
-  final IService<MakeWithdrawalRequest, MakeWithdrawalResponse>
-  _makeWithdrawalService = MakeWithdrawalService(
-    transactionRepository: HiveTransactionRepository.instance,
-    accountRepository: HiveAccountRepository.instance,
-  );
+  late final IService<GetAllAccountsRequest, GetAllAccountsResponse>
+      _getAllAccountsService;
+  late final IService<GetAllExpenseCategoriesRequest,
+      GetAllExpenseCategoriesResponse> _getAllExpenseCategoriesService;
+  late final IService<MakeWithdrawalRequest, MakeWithdrawalResponse>
+      _makeWithdrawalService;
 
   late Future<Result<GetAllAccountsResponse>> _accountsFuture;
   List<ExpenseCategory> _categories = [];
   bool _isLoadingCategories = true;
 
   String? _selectedAccountId;
-  AccountData? _selectedAccount; // New state variable for selected account data
+  AccountData? _selectedAccount;
   String? _selectedCategoryId;
+  DateTime? _selectedDate;
 
   @override
   void initState() {
     super.initState();
+    _getAllAccountsService = widget.getAllAccountsService ??
+        GetAllAccountsService(
+          accountRepository: HiveAccountRepository.instance,
+          currencyRepository: HiveCurrencyRepository.instance,
+        );
+    _getAllExpenseCategoriesService = widget.getAllExpenseCategoriesService ??
+        GetAllExpenseCategoriesService(
+          expenseCategoryRepository: HiveExpenseCategoryRepository.instance,
+        );
+    _makeWithdrawalService = widget.makeWithdrawalService ??
+        MakeWithdrawalService(
+          transactionRepository: HiveTransactionRepository.instance,
+          accountRepository: HiveAccountRepository.instance,
+        );
+
     _accountsFuture = _getAllAccountsService.execute(GetAllAccountsRequest());
     _fetchCategories();
   }
@@ -96,6 +110,7 @@ class _MakeWithdrawalScreenState extends State<MakeWithdrawalScreen> {
           accountId: _selectedAccountId!,
           categoryId: _selectedCategoryId,
           description: _descriptionController.text.trim(),
+          date: _selectedDate,
           amount: double.parse(_amountController.text),
         ),
       );
@@ -145,6 +160,17 @@ class _MakeWithdrawalScreenState extends State<MakeWithdrawalScreen> {
                 ),
                 const SizedBox(height: 16),
 
+                // Optional custom date
+                TransactionDateSelector(
+                  selectedDate: _selectedDate,
+                  onDateChanged: (date) {
+                    setState(() {
+                      _selectedDate = date;
+                    });
+                  },
+                ),
+                const SizedBox(height: 16),
+
                 // Amount
                 TextFormField(
                   controller: _amountController,
@@ -165,7 +191,6 @@ class _MakeWithdrawalScreenState extends State<MakeWithdrawalScreen> {
                       return 'Please enter a valid number';
                     }
                     if (number <= 0) {
-                      // Changed from positive to greater than zero
                       return 'Amount must be greater than zero';
                     }
                     if (_selectedAccount != null &&
@@ -228,7 +253,6 @@ class _MakeWithdrawalScreenState extends State<MakeWithdrawalScreen> {
           onChanged: (value) {
             setState(() {
               _selectedAccountId = value;
-              // Find the selected account object
               _selectedAccount = snapshot.data!.value.accounts.firstWhere(
                 (account) => account.id == value,
               );

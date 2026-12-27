@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_repository.dart';
 // import 'package:multi_currency_finance/controller/account/repository/memory_account_repository.dart';
 import 'package:multi_currency_finance/controller/common/services/service.interface.dart';
+import 'package:multi_currency_finance/controller/credit/repository/hive/hive_credit_line_repository.dart';
 import 'package:multi_currency_finance/controller/currency/repository/hive/hive_currency_repository.dart';
 // import 'package:multi_currency_finance/controller/currency/repository/memory_currency_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/entities/transaction_data.dart';
@@ -56,6 +57,7 @@ class TransactionsScreenState extends State<TransactionsScreen> {
   final IService<DeleteTransactionRequest, DeleteTransactionResponse> _deleteTransactionService = DeleteTransactionService(
     transactionRepository: HiveTransactionRepository.instance,
     accountRepository: HiveAccountRepository.instance,
+    creditLineRepository: HiveCreditLineRepository.instance,
     currencyRepository: HiveCurrencyRepository.instance,
   );
 
@@ -92,6 +94,9 @@ class TransactionsScreenState extends State<TransactionsScreen> {
       
       case TransactionType.OutgoingTransfer:
         return const Color.fromARGB(145, 64, 195, 255);
+
+      case TransactionType.Credit:
+        return const Color.fromARGB(145, 225, 128, 40);
     }
   }
 

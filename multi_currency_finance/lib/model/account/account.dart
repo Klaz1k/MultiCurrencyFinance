@@ -19,7 +19,7 @@ class Account {
       name: this.name,
       description: this.description,
       currencyId: this.currencyId,
-      balance: this._balance
+      balance: this.balance
     );
   }
 

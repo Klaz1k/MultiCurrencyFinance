@@ -3,5 +3,6 @@ enum TransactionType {
   Deposit,
   Withdrawal,
   IncomingTransfer,
-  OutgoingTransfer
+  OutgoingTransfer,
+  Credit
 }

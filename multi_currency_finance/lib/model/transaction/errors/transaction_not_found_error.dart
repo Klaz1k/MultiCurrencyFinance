@@ -1,3 +1,0 @@
-class TransactionNotFoundError extends Error {
-  
-}

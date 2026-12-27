@@ -1,1 +1,0 @@
-class ExpenseCategoryNotFoundError extends Error {}

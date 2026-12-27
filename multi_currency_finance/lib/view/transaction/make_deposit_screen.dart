@@ -1,23 +1,30 @@
 import 'package:flutter/material.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_repository.dart';
-// import 'package:multi_currency_finance/controller/account/repository/memory_account_repository.dart';
 import 'package:multi_currency_finance/controller/account/services/get_all_accounts_service.dart';
 import 'package:multi_currency_finance/controller/category/income/repository/hive/hive_income_category_repository.dart';
 import 'package:multi_currency_finance/controller/category/income/services/get_all_income_categories_service.dart';
 import 'package:multi_currency_finance/controller/common/services/service.interface.dart';
 import 'package:multi_currency_finance/controller/currency/repository/hive/hive_currency_repository.dart';
-// import 'package:multi_currency_finance/controller/currency/repository/memory_currency_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/repository/hive/hive_transaction_repository.dart';
-// import 'package:multi_currency_finance/controller/transaction/repository/memory_transaction_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/services/make_deposit_service.dart';
 import 'package:multi_currency_finance/model/category/income/income_category.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
 import 'package:multi_currency_finance/view/category/create_income_category_screen.dart';
-
-// --- Screen Widget ---
+import 'package:multi_currency_finance/view/transaction/widgets/transaction_date_selector.dart';
 
 class MakeDepositScreen extends StatefulWidget {
-  const MakeDepositScreen({super.key});
+  final IService<GetAllAccountsRequest, GetAllAccountsResponse>?
+      getAllAccountsService;
+  final IService<GetAllIncomeCategoriesRequest, GetAllIncomeCategoriesResponse>?
+      getAllIncomeCategoriesService;
+  final IService<MakeDepositRequest, MakeDepositResponse>? makeDepositService;
+
+  const MakeDepositScreen({
+    super.key,
+    this.getAllAccountsService,
+    this.getAllIncomeCategoriesService,
+    this.makeDepositService,
+  });
 
   @override
   State<MakeDepositScreen> createState() => _MakeDepositScreenState();
@@ -29,22 +36,12 @@ class _MakeDepositScreenState extends State<MakeDepositScreen> {
   final _amountController = TextEditingController();
   final _mainCurrencyEquivalentController = TextEditingController(text: '1.0');
 
-  final IService<GetAllAccountsRequest, GetAllAccountsResponse>
-  _getAllAccountsService = GetAllAccountsService(
-    accountRepository: HiveAccountRepository.instance,
-    currencyRepository: HiveCurrencyRepository.instance,
-  );
-
-  final IService<GetAllIncomeCategoriesRequest, GetAllIncomeCategoriesResponse>
-  _getAllIncomeCategoriesService = GetAllIncomeCategoriesService(
-    incomeCategoryRepository: HiveIncomeCategoryRepository.instance,
-  );
-
-  final IService<MakeDepositRequest, MakeDepositResponse>
-  _makeDepositService = MakeDepositService(
-    transactionRepository: HiveTransactionRepository.instance,
-    accountRepository: HiveAccountRepository.instance,
-  );
+  late final IService<GetAllAccountsRequest, GetAllAccountsResponse>
+      _getAllAccountsService;
+  late final IService<GetAllIncomeCategoriesRequest,
+      GetAllIncomeCategoriesResponse> _getAllIncomeCategoriesService;
+  late final IService<MakeDepositRequest, MakeDepositResponse>
+      _makeDepositService;
 
   late Future<Result<GetAllAccountsResponse>> _accountsFuture;
   List<IncomeCategory> _categories = [];
@@ -52,10 +49,26 @@ class _MakeDepositScreenState extends State<MakeDepositScreen> {
 
   String? _selectedAccountId;
   String? _selectedCategoryId;
+  DateTime? _selectedDate;
 
   @override
   void initState() {
     super.initState();
+    _getAllAccountsService = widget.getAllAccountsService ??
+        GetAllAccountsService(
+          accountRepository: HiveAccountRepository.instance,
+          currencyRepository: HiveCurrencyRepository.instance,
+        );
+    _getAllIncomeCategoriesService = widget.getAllIncomeCategoriesService ??
+        GetAllIncomeCategoriesService(
+          incomeCategoryRepository: HiveIncomeCategoryRepository.instance,
+        );
+    _makeDepositService = widget.makeDepositService ??
+        MakeDepositService(
+          transactionRepository: HiveTransactionRepository.instance,
+          accountRepository: HiveAccountRepository.instance,
+        );
+
     _accountsFuture = _getAllAccountsService.execute(GetAllAccountsRequest());
     _fetchCategories();
   }
@@ -95,6 +108,7 @@ class _MakeDepositScreenState extends State<MakeDepositScreen> {
           accountId: _selectedAccountId!,
           categoryId: _selectedCategoryId,
           description: _descriptionController.text.trim(),
+          date: _selectedDate,
           amountDeposited: double.parse(_amountController.text),
           mainCurrencyEquivalent:
               double.parse(_mainCurrencyEquivalentController.text),
@@ -134,6 +148,17 @@ class _MakeDepositScreenState extends State<MakeDepositScreen> {
                     labelText: 'Description (Optional)',
                     border: OutlineInputBorder(),
                   ),
+                ),
+                const SizedBox(height: 16),
+
+                // Optional custom date
+                TransactionDateSelector(
+                  selectedDate: _selectedDate,
+                  onDateChanged: (date) {
+                    setState(() {
+                      _selectedDate = date;
+                    });
+                  },
                 ),
                 const SizedBox(height: 16),
 

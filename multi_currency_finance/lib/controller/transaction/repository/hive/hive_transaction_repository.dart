@@ -1,16 +1,18 @@
 import 'package:hive/hive.dart';
 import 'package:multi_currency_finance/controller/account/repository/hive/hive_account_entities.dart';
+import 'package:multi_currency_finance/controller/common/repository/hive/hive_repository.dart';
 import 'package:multi_currency_finance/controller/transaction/repository/hive/hive_transaction_entities.dart';
 import 'package:multi_currency_finance/model/common/result/result.dart';
-import 'package:multi_currency_finance/model/transaction/errors/transaction_not_found_error.dart';
+import 'package:multi_currency_finance/controller/transaction/repository/errors/transaction_not_found_error.dart';
 import 'package:multi_currency_finance/model/transaction/repository/transaction_repository.interface.dart';
 import 'package:multi_currency_finance/model/transaction/transaction.dart';
 
-class HiveTransactionRepository implements ITransactionRepository {
+class HiveTransactionRepository extends HiveRepository<Transaction, TransactionHiveObject> implements ITransactionRepository {
   static final HiveTransactionRepository instance = HiveTransactionRepository._();
 
-  HiveTransactionRepository._();
-  final String dbName = 'transactions';
+  HiveTransactionRepository._() : super(dbName: 'transactions', notFoundErrorFactory: () => TransactionNotFoundError());
+
+  final creditPaymentTabDbName = "creditPaymentTabs";
 
   @override
   Future<Result<List<Transaction>>> findAll(int? page, int? perPage) async {
@@ -123,15 +125,6 @@ class HiveTransactionRepository implements ITransactionRepository {
   }
 
   @override
-  Future<Result<Transaction>> findById(String id) async {
-    final box = await Hive.openBox<TransactionHiveObject>(dbName);
-
-    if (!box.containsKey(id)) return Result.failure(TransactionNotFoundError());
-
-    return Result.success(box.get(id)!.toDomain());
-  }
-
-  @override
   Future<Result<String>> save(Transaction transaction) async {
     final box = await Hive.openBox<TransactionHiveObject>(dbName);
 
@@ -161,27 +154,44 @@ class HiveTransactionRepository implements ITransactionRepository {
 
     return Result.success(transaction.id);
   }
-  
+
   @override
-  Future<Result<String>> delete(String id) async {
-    final box = await Hive.openBox<TransactionHiveObject>(dbName);
+  Future<Result<List<Transaction>>> findCreditPayments(String creditTransactionId) async {
+    final List<Transaction> transactions = [];
+    
+    final creditTabBox = await Hive.openBox<CreditPaymentTabHiveObject>(creditPaymentTabDbName);
 
-    if (!box.containsKey(id)) return Result.failure(TransactionNotFoundError());
+    final creditPaymentTab = creditTabBox.get(creditTransactionId);
 
-    await box.delete(id);
+    if (creditPaymentTab == null) return Result.success(transactions);
 
-    return Result.success(id);
+    final transactionBox = await Hive.openBox<TransactionHiveObject>(dbName);
+
+    for (final creditPayment in creditPaymentTab.creditPaymentTransactions) {
+      final paymentTransaction = transactionBox.get(creditPayment);
+
+      if (paymentTransaction != null) transactions.add(paymentTransaction.toDomain());
+    }
+
+    return Result.success(transactions);
   }
-  
+
   @override
-  Future<Result<int>> clear() async {
-    final box = await Hive.openBox<TransactionHiveObject>(dbName);
+  Future<Result<String>> registerCreditPayment(String creditTransactionId, String creditPaymentId) async {
+    final creditTabBox = await Hive.openBox<CreditPaymentTabHiveObject>(creditPaymentTabDbName);
 
-    final int length = box.length;
+    late final CreditPaymentTabHiveObject creditPaymentTab;
+    if (creditTabBox.containsKey(creditTransactionId)) {
+      creditPaymentTab = creditTabBox.get(creditTransactionId)!;
 
-    await box.clear();
+      creditPaymentTab.creditPaymentTransactions.add(creditPaymentId);
 
-    return Result.success(length);
+    } else {
+      creditPaymentTab = CreditPaymentTabHiveObject(creditTransactionId: creditTransactionId, creditPaymentTransactions: [creditPaymentId]);
+    }
+
+    await creditTabBox.put(creditPaymentTab.creditTransactionId, creditPaymentTab);
+
+    return Result.success(creditPaymentId);
   }
-
 }
