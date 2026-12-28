@@ -40,7 +40,7 @@ class ClearAllDataService implements IService<ClearAllDataServiceRequest, ClearA
       
       return Result.success(ClearAllDataServiceResponse());
 
-    } on Error catch (e, _) {
+    } on Error catch (e) {
       return Result.failure(e);
     }
   } 

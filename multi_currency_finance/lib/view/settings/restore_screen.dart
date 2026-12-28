@@ -128,11 +128,10 @@ class RestoreScreenState extends State<RestoreScreen> {
     final result = await FilePicker.pickFiles(
       dialogTitle: 'Select currencies.json',
       type: FileType.custom,
-      allowedExtensions: ['json'],
-      lockParentWindow: true,
+      allowedExtensions: ['json']
     );
-    if (result == null || result.files.single.path == null) return;
-    final path = result.files.single.path!;
+    if (result.isEmpty || result.single.path == null) return;
+    final path = result.single.path!;
     setState(() {
       _currenciesFilePath = path;
       _currencies = null;
@@ -151,11 +150,10 @@ class RestoreScreenState extends State<RestoreScreen> {
     final result = await FilePicker.pickFiles(
       dialogTitle: 'Select accounts.json',
       type: FileType.custom,
-      allowedExtensions: ['json'],
-      lockParentWindow: true,
+      allowedExtensions: ['json']
     );
-    if (result == null || result.files.single.path == null) return;
-    final path = result.files.single.path!;
+    if (result.isEmpty || result.single.path == null) return;
+    final path = result.single.path!;
     setState(() {
       _accountsFilePath = path;
       _accounts = null;
@@ -174,11 +172,10 @@ class RestoreScreenState extends State<RestoreScreen> {
     final result = await FilePicker.pickFiles(
       dialogTitle: 'Select transactions.json',
       type: FileType.custom,
-      allowedExtensions: ['json'],
-      lockParentWindow: true,
+      allowedExtensions: ['json']
     );
-    if (result == null || result.files.single.path == null) return;
-    final path = result.files.single.path!;
+    if (result.isEmpty || result.single.path == null) return;
+    final path = result.single.path!;
     setState(() {
       _transactionsFilePath = path;
       _transactions = null;
@@ -197,11 +194,10 @@ class RestoreScreenState extends State<RestoreScreen> {
     final result = await FilePicker.pickFiles(
       dialogTitle: 'Select expenseCategories.json',
       type: FileType.custom,
-      allowedExtensions: ['json'],
-      lockParentWindow: true,
+      allowedExtensions: ['json']
     );
-    if (result == null || result.files.single.path == null) return;
-    final path = result.files.single.path!;
+    if (result.isEmpty || result.single.path == null) return;
+    final path = result.single.path!;
     setState(() {
       _expenseCategoriesFilePath = path;
       _expenseCategories = null;
@@ -220,11 +216,10 @@ class RestoreScreenState extends State<RestoreScreen> {
     final result = await FilePicker.pickFiles(
       dialogTitle: 'Select incomeCategories.json',
       type: FileType.custom,
-      allowedExtensions: ['json'],
-      lockParentWindow: true,
+      allowedExtensions: ['json']
     );
-    if (result == null || result.files.single.path == null) return;
-    final path = result.files.single.path!;
+    if (result.isEmpty || result.single.path == null) return;
+    final path = result.single.path!;
     setState(() {
       _incomeCategoriesFilePath = path;
       _incomeCategories = null;

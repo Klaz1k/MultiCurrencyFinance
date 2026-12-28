@@ -3,3 +3,11 @@ analyzer:
   errors:
     unnecessary_this: ignore
     prefer_conditional_assignment: ignore
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
