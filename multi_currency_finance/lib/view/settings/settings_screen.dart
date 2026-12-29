@@ -1,3 +1,4 @@
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 import 'package:multi_currency_finance/view/category/category_management_screen.dart';
 import 'package:multi_currency_finance/view/settings/backup_screen.dart';
@@ -10,7 +11,6 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
-
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -120,6 +120,77 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+      floatingActionButton: QuasoJumpscare(),
     );
+  }
+}
+
+class QuasoJumpscare extends StatefulWidget {
+  const QuasoJumpscare({super.key});
+
+  @override
+  State<StatefulWidget> createState() => _QuasoJumpscareState();
+}
+
+class _QuasoJumpscareState extends State<QuasoJumpscare> {
+  bool _isVisible = false;
+  bool _isReset = true;
+
+  final audioPlayer = AudioPlayer();
+  late Uri audioUri;
+  @override
+  Widget build(BuildContext context) {
+    
+    audioPlayer.setSource(AssetSource('audio/click.mp3'));
+
+    return FloatingActionButton(
+      foregroundColor: Colors.transparent,
+      backgroundColor: Colors.transparent,
+      focusColor: Colors.transparent,
+      hoverColor: Colors.transparent,
+      splashColor: Colors.transparent,
+      elevation: 0.0,
+      hoverElevation: 0.0,
+      focusElevation: 0.0,
+      highlightElevation: 0.0,
+      disabledElevation: 0.0,
+      tooltip: '?',
+      onPressed: _activateQuaso,
+      child: AnimatedOpacity(
+        opacity: _isVisible ? 0.0 : 1.0,
+        duration: const Duration(milliseconds: 1000),
+        onEnd: _onQuasoEnd,
+        child: Visibility(
+          visible: _isVisible,
+          child: const Image(image: AssetImage('assets/images/quaso.gif'))
+        ),
+      ),
+    );
+  }
+
+  void _activateQuaso() {
+    if (_isReset) {
+      setState(() {
+        _isVisible = true;
+        _isReset = false;
+      });
+
+      audioPlayer.resume();
+    }
+  }
+
+  void _onQuasoEnd() {
+    if (_isVisible) {
+      setState(() {
+        _isVisible = false;
+      });
+    } else {
+      setState(() {
+        _isReset = true;
+        audioPlayer.stop();
+        audioPlayer.seek(Duration(milliseconds: 0));
+      });
+    }
+    
   }
 }
