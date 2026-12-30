@@ -15,13 +15,17 @@ class HiveExpenseCategoryRepository extends HiveRepository<ExpenseCategory, Expe
   Future<Result<String>> save(ExpenseCategory entity) async {
     final box = await Hive.openBox<ExpenseCategoryHiveObject>(dbName);
 
-    await box.put(
-      entity.id,
-      ExpenseCategoryHiveObject(
-        id: entity.id, 
-        name: entity.name
-      )
-    );
+    try {
+      await box.put(
+        entity.id,
+        ExpenseCategoryHiveObject(
+          id: entity.id, 
+          name: entity.name
+        )
+      );
+    } on Error catch (error) {
+      return Result.failure(error);
+    }
 
     return Result.success(entity.id);
   }

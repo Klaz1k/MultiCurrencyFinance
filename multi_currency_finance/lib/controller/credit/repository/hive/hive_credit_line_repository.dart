@@ -52,18 +52,22 @@ class HiveCreditLineRepository extends HiveRepository<CreditLine, CreditLineHive
 
     await Future.wait(tasks);
 
-    await box.put(
-      creditLine.id, 
-      CreditLineHiveObject(
-        id: creditLine.id, 
-        name: creditLine.name, 
-        currencyId: creditLine.currencyId,
-        closingDay: creditLine.closingDay, 
-        dueDay: creditLine.dueDay, 
-        creditLedger: creditLedger, 
-        interestLedger: interestLedger
-      )
-    );
+    try {
+      await box.put(
+        creditLine.id, 
+        CreditLineHiveObject(
+          id: creditLine.id, 
+          name: creditLine.name, 
+          currencyId: creditLine.currencyId,
+          closingDay: creditLine.closingDay, 
+          dueDay: creditLine.dueDay, 
+          creditLedger: creditLedger, 
+          interestLedger: interestLedger
+        )
+      );
+    } on Error catch (error) {
+      return Result.failure(error);
+    }
 
     return Result.success(creditLine.id);
   }

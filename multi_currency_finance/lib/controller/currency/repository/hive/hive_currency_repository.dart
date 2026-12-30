@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:hive/hive.dart';
 import 'package:multi_currency_finance/controller/common/repository/hive/hive_repository.dart';
 import 'package:multi_currency_finance/controller/currency/repository/hive/hive_currency_entities.dart';
@@ -28,16 +30,20 @@ class HiveCurrencyRepository extends HiveRepository<Currency, CurrencyHiveObject
   Future<Result<String>> save(Currency currency) async {
     final box = await Hive.openBox<CurrencyHiveObject>(dbName);
 
-    await box.put(
-      currency.id, 
-      CurrencyHiveObject(
-        id: currency.id, 
-        name: currency.name, 
-        abbreviation: currency.abbreviation, 
-        symbol: currency.symbol, 
-        isMain: currency.isMain
-      )
-    );
+    try {
+      await box.put(
+        currency.id, 
+        CurrencyHiveObject(
+          id: currency.id, 
+          name: currency.name, 
+          abbreviation: currency.abbreviation, 
+          symbol: currency.symbol, 
+          isMain: currency.isMain
+        )
+      );
+    } on Error catch (error) {
+      return Result.failure(error);
+    }
 
     return Result.success(currency.id);
   }

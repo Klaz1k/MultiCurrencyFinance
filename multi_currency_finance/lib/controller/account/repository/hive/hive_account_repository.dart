@@ -26,16 +26,20 @@ class HiveAccountRepository extends HiveRepository<Account, AccountHiveObject> i
       );
     }
 
-    await box.put(
-      account.id,
-      AccountHiveObject(
-        id: account.id, 
-        name: account.name,
-        description: account.description, 
-        currencyId: account.currencyId, 
-        balance: hiveSubBalances
-      )
-    );
+    try {
+      await box.put(
+        account.id,
+        AccountHiveObject(
+          id: account.id, 
+          name: account.name,
+          description: account.description, 
+          currencyId: account.currencyId, 
+          balance: hiveSubBalances
+        )
+      );
+    } on Error catch (error) {
+      return Result.failure(error);
+    }
 
     return Result.success(account.id);
   }

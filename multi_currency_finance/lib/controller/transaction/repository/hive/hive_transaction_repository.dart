@@ -138,19 +138,23 @@ class HiveTransactionRepository extends HiveRepository<Transaction, TransactionH
       );
     }
 
-    await box.put(
-      transaction.id, 
-      TransactionHiveObject(
-        id: transaction.id, 
-        transactionType: TransactionTypeHiveObject.values.firstWhere((type) => type.name == transaction.transactionType.name),
-        categoryId: transaction.categoryId, 
-        date: transaction.date, 
-        currencyId: transaction.currencyId, 
-        description: transaction.description, 
-        transactedAmount: hiveSubBalances, 
-        relatedAccountId: transaction.relatedAccountId
-      )
-    );
+    try {
+      await box.put(
+        transaction.id, 
+        TransactionHiveObject(
+          id: transaction.id, 
+          transactionType: TransactionTypeHiveObject.values.firstWhere((type) => type.name == transaction.transactionType.name),
+          categoryId: transaction.categoryId, 
+          date: transaction.date, 
+          currencyId: transaction.currencyId, 
+          description: transaction.description, 
+          transactedAmount: hiveSubBalances, 
+          relatedAccountId: transaction.relatedAccountId
+        )
+      );
+    } on Error catch (error) {
+      return Result.failure(error);
+    }
 
     return Result.success(transaction.id);
   }
